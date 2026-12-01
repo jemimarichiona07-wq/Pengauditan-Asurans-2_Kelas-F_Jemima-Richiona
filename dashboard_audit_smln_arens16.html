@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Audit Interaktif: Siklus Penjualan PT SMLN & Arens Bab 16</title>
+<style>
+  :root {
+    --paper-bg: #fdfbf7;
+    --paper-edge: #e6dfd3;
+    --text-color: #2c2b29;
+    --accent: #9e2a2b;
+    --accent-light: #ffebed;
+    --highlight: #d4a373;
+    --teacher-bg: #1e293b;
+    --teacher-accent: #38bdf8;
+    --panel-bg: rgba(255, 255, 255, 0.92);
+    --panel-border: #d6cfc2;
+    --shadow-soft: 0 10px 25px rgba(0,0,0,0.12);
+    --shadow-3d: -15px 15px 35px rgba(0,0,0,0.25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(circle at center, #ece5d8 0%, #cfc5b4 100%);
+    color: var(--text-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 20px 30px;
+    overflow-x: hidden;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  /* Dashboard Top Header */
+  header.dash-header {
+    width: 100%;
+    max-width: 1440px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 14px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-soft);
+  }
+  .title-group h1 { font-size: 1.25rem; color: #1f1e1d; display: flex; align-items: center; gap: 8px; }
+  .badge-edition {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.7rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .title-group p { font-size: 0.84rem; color: #5c5852; margin-top: 2px; }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .progress-bar-bg {
+    width: 140px;
+    height: 8px;
+    background: #e2dcd0;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    width: 12.5%;
+    background: var(--accent);
+    transition: width 0.35s ease;
+  }
+
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    background: var(--paper-bg);
+    border: 1px solid #c7bfb0;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.06);
+    transition: all 0.2s ease;
+    color: #1f1e1d;
+  }
+  .btn:hover:not(:disabled) { background: #f0eae1; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-teacher {
+    background: var(--teacher-bg);
+    color: var(--teacher-accent);
+    border-color: #0f172a;
+  }
+  .btn-teacher:hover { background: #334155; }
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-accent:hover { background: #7f1d1d; }
+
+  /* Main Dashboard Grid */
+  .dashboard-shell {
+    width: 100%;
+    max-width: 1440px;
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* Left Sidebar: Chapter Index & KKP Summary */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card-panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow-soft);
+  }
+  .panel-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .section-divider {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #64748b;
+    background: #f1f5f9;
+    padding: 4px 8px;
+    border-radius: 5px;
+    margin: 8px 0 6px;
+    text-transform: uppercase;
+  }
+  .nav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .nav-item-btn {
+    width: 100%;
+    text-align: left;
+    background: #faf7f0;
+    border: 1px solid #e2dcd0;
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #2c2b29;
+  }
+  .nav-item-btn:hover { border-color: var(--accent); background: #fff; }
+  .nav-item-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .nav-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.08);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .nav-item-btn.active .nav-num { background: rgba(255,255,255,0.22); }
+
+  /* KKP Ledger Card */
+  .kkp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px dashed #dcd5c7;
+    font-size: 0.8rem;
+  }
+  .kkp-row:last-child { border-bottom: none; }
+  .kkp-tag {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .kkp-tag.ok { background: #dcfce7; color: #166534; }
+
+  /* Right Main Area: KPIs + 3D Book + Financial Impact */
+  .main-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 12px 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .kpi-label { font-size: 0.74rem; color: #64748b; font-weight: 600; text-transform: uppercase; }
+  .kpi-value { font-size: 1.15rem; font-weight: 800; color: #1e293b; margin: 4px 0 2px; }
+  .kpi-sub { font-size: 0.75rem; color: #475569; }
+
+  /* 3D Stage & Book Wrapper (Preserved & Responsive) */
+  .book-container-card {
+    background: rgba(255, 255, 255, 0.45);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 18px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stage-3d {
+    perspective: 2200px;
+    width: 100%;
+    height: 590px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .book-3d {
+    width: 100%;
+    max-width: 1040px;
+    height: 575px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    box-shadow: var(--shadow-3d);
+    border-radius: 10px;
+    background: var(--paper-edge);
+  }
+  .book-binding {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 26px;
+    height: 100%;
+    background: linear-gradient(to right, rgba(0,0,0,0.25), rgba(0,0,0,0.04) 50%, rgba(0,0,0,0.25));
+    transform: translateX(-50%);
+    z-index: 50;
+    pointer-events: none;
+  }
+
+  /* Two-Facing Pages Layout */
+  .chapter-spread {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--paper-bg);
+    border-radius: 8px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease-in-out;
+  }
+  .chapter-spread.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .page {
+    padding: 28px 34px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    position: relative;
+  }
+  .page-left {
+    border-right: 1px solid rgba(0,0,0,0.08);
+    background: linear-gradient(to right, #faf7f0 0%, #fdfbf7 95%);
+  }
+  .page-right {
+    background: linear-gradient(to left, #faf7f0 0%, #fdfbf7 95%);
+  }
+
+  .chapter-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--accent);
+    letter-spacing: 0.9px;
+    margin-bottom: 4px;
+  }
+  h2.page-title {
+    font-size: 1.25rem;
+    color: #1f1e1d;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 5px;
+  }
+
+  p.theory-text {
+    font-size: 0.9rem;
+    line-height: 1.52;
+    margin-bottom: 10px;
+    color: #3b3a36;
+  }
+
+  .sticky-note {
+    background: #fef08a;
+    color: #713f12;
+    padding: 11px 14px;
+    border-radius: 4px;
+    margin: 10px 0;
+    font-size: 0.84rem;
+    line-height: 1.42;
+    box-shadow: 2px 4px 10px rgba(0,0,0,0.06);
+    transform: rotate(-0.6deg);
+    border-left: 4px solid #eab308;
+  }
+
+  .predict-box {
+    background: #f1f5f9;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 10px;
+  }
+  .predict-box h4 {
+    font-size: 0.84rem;
+    color: #334155;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .flap-btn {
+    background: #0284c7;
+    color: #fff;
+    border: none;
+    padding: 5px 11px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .flap-content {
+    display: none;
+    margin-top: 8px;
+    padding: 9px;
+    background: #fff;
+    border-left: 3px solid #0284c7;
+    font-size: 0.82rem;
+    color: #1e293b;
+    line-height: 1.4;
+  }
+
+  /* Arens Textbook Tables & Cards inside Pages */
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+    margin: 8px 0 12px;
+  }
+  .mini-table th, .mini-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: left;
+  }
+  .mini-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .step-badge {
+    display: inline-block;
+    background: #1e293b;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-right: 4px;
+  }
+
+  /* Interactive Lab / Workstation */
+  .interactive-lab {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 16px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+  }
+  .lab-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 6px;
+  }
+  .control-group {
+    margin-bottom: 10px;
+  }
+  .control-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  select, input[type="range"] {
+    width: 100%;
+    padding: 6px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 0.82rem;
+  }
+
+  .kertas-kerja-card {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 11px;
+    margin-top: auto;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.78rem;
+  }
+  .journal-entry {
+    color: #0f172a;
+    line-height: 1.4;
+  }
+  .journal-entry .credit {
+    padding-left: 18px;
+  }
+
+  /* Teacher Mode Overlays */
+  .teacher-guide {
+    display: none;
+    background: #0f172a;
+    color: #f8fafc;
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 12px;
+    font-size: 0.82rem;
+    border-left: 4px solid var(--teacher-accent);
+  }
+  .teacher-guide h4 {
+    color: var(--teacher-accent);
+    margin-bottom: 4px;
+    font-size: 0.84rem;
+  }
+
+  /* Book Footer Navigation */
+  .book-footer {
+    width: 100%;
+    max-width: 1040px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .nav-btn { padding: 8px 18px; font-weight: 700; }
+  .page-indicator { font-size: 0.88rem; font-weight: 700; color: #4a4640; }
+
+  /* Bottom Financial Statement Impact Table */
+  .impact-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-top: 6px;
+  }
+  .impact-table th, .impact-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e2dcd0;
+    text-align: right;
+  }
+  .impact-table th:first-child, .impact-table td:first-child { text-align: left; }
+  .impact-table th { background: #f5f1e8; font-weight: 700; color: #1f1e1d; }
+
+  /* Modal for Audit Memo */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .modal-card {
+    background: #fff;
+    max-width: 680px;
+    width: 100%;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+  }
+  .memo-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    margin: 12px 0;
+    max-height: 360px;
+    overflow-y: auto;
+    color: #0f172a;
+  }
+
+  /* Teacher Mode Active Dark Theme */
+  body.teacher-mode-active {
+    background: #0b1120;
+    color: #f1f5f9;
+  }
+  body.teacher-mode-active .dash-header,
+  body.teacher-mode-active .card-panel,
+  body.teacher-mode-active .kpi-card {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+  }
+  body.teacher-mode-active .title-group h1,
+  body.teacher-mode-active .kpi-value { color: #f8fafc; }
+  body.teacher-mode-active .title-group p,
+  body.teacher-mode-active .kpi-label,
+  body.teacher-mode-active .kpi-sub,
+  body.teacher-mode-active .page-indicator { color: #94a3b8; }
+  body.teacher-mode-active .nav-item-btn {
+    background: #0f172a;
+    border-color: #334155;
+    color: #e2e8f0;
+  }
+  body.teacher-mode-active .nav-item-btn.active {
+    background: var(--teacher-accent);
+    color: #0f172a;
+    border-color: var(--teacher-accent);
+  }
+  body.teacher-mode-active .section-divider { background: #334155; color: #38bdf8; }
+  body.teacher-mode-active .book-3d { box-shadow: 0 15px 45px rgba(56, 189, 248, 0.22); }
+  body.teacher-mode-active .page { background: #1e293b; color: #e2e8f0; }
+  body.teacher-mode-active .page-left { border-right-color: #334155; }
+  body.teacher-mode-active h2.page-title { color: #f8fafc; }
+  body.teacher-mode-active p.theory-text { color: #cbd5e1; }
+  body.teacher-mode-active .mini-table th { background: #0f172a; color: #38bdf8; border-color: #334155; }
+  body.teacher-mode-active .mini-table td { border-color: #334155; }
+  body.teacher-mode-active .interactive-lab { background: #0f172a; border-color: #334155; color: #f8fafc; }
+  body.teacher-mode-active .kertas-kerja-card { background: #1e293b; border-color: #475569; color: #38bdf8; }
+  body.teacher-mode-active .journal-entry { color: #e2e8f0; }
+  body.teacher-mode-active .teacher-guide { display: block; }
+  body.teacher-mode-active .impact-table th { background: #0f172a; color: #38bdf8; }
+  body.teacher-mode-active .impact-table td { border-color: #334155; }
+
+  @media (max-width: 1120px) {
+    .dashboard-shell { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .stage-3d { height: auto; }
+    .book-3d { height: auto; min-height: 560px; }
+    .chapter-spread { position: relative; display: none; grid-template-columns: 1fr; }
+    .chapter-spread.active { display: grid; }
+    .book-binding { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="dash-header">
+  <div class="title-group">
+    <h1>Dashboard Audit Interaktif: Siklus Penjualan & Piutang Usaha <span class="badge-edition">Arens 18e Ch. 16 + PT SMLN</span></h1>
+    <p>Integrasi Materi Lengkap Arens Bab 16 (Edisi ke-18) & Kertas Kerja Pemeriksaan Riil PT SMLN</p>
+  </div>
+
+  <div class="progress-wrap">
+    <span>Progres Buku:</span>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progress-fill"></div></div>
+    <span id="progress-pct">1/8</span>
+  </div>
+
+  <div class="top-controls">
+    <button class="btn" id="btn-audio" onclick="toggleAudio()">🔊 Audio: ON</button>
+    <button class="btn btn-teacher" id="btn-teacher-mode" onclick="toggleTeacherMode()">🎓 Mode Dosen: OFF</button>
+    <button class="btn" onclick="resetAllLabs()">↺ Reset Simulasi</button>
+  </div>
+</header>
+
+<div class="dashboard-shell">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="card-panel">
+      <div class="panel-title">Daftar Isi Buku 3D (8 Spread)</div>
+      
+      <div class="section-divider">Bagian I: Teori Arens Bab 16 (18e)</div>
+      <ul class="nav-list">
+        <li><button class="nav-item-btn active" id="nav-1" onclick="goToChapter(1)"><span class="nav-num">1</span> Metodologi & 8 Tujuan Saldo (LO 16-1)</button></li>
+        <li><button class="nav-item-btn" id="nav-2" onclick="goToChapter(2)"><span class="nav-num">2</span> Desain Tests of Details & Aging (LO 16-2)</button></li>
+        <li><button class="nav-item-btn" id="nav-3" onclick="goToChapter(3)"><span class="nav-num">3</span> Konfirmasi Piutang: Tipe & Waktu (LO 16-3)</button></li>
+        <li><button class="nav-item-btn" id="nav-4" onclick="goToChapter(4)"><span class="nav-num">4</span> Sampel, Non-Respons & Selisih (LO 16-3/4)</button></li>
+      </ul>
+
+      <div class="section-divider">Bagian II: Kasus KKP Riil PT SMLN</div>
+      <ul class="nav-list">
+        <li><button class="nav-item-btn" id="nav-5" onclick="goToChapter(5)"><span class="nav-num">5</span> Bab 1 SMLN: Cut-Off FOB Destination</button></li>
+        <li><button class="nav-item-btn" id="nav-6" onclick="goToChapter(6)"><span class="nav-num">6</span> Bab 2 SMLN: Konfirmasi & Lapping Kas</button></li>
+        <li><button class="nav-item-btn" id="nav-7" onclick="goToChapter(7)"><span class="nav-num">7</span> Bab 3 SMLN: Cadangan Piutang (CKPN)</button></li>
+        <li><button class="nav-item-btn" id="nav-8" onclick="goToChapter(8)"><span class="nav-num">8</span> Bab 4 SMLN: Materialitas & Opini Audit</button></li>
+      </ul>
+    </div>
+
+    <div class="card-panel">
+      <div class="panel-title">Ikhtisar Kertas Kerja (KKP SMLN)</div>
+      <div class="kkp-row">
+        <div>
+          <strong>AJE-01</strong> Pisah Batas FOB<br>
+          <span style="font-size:0.74rem; color:#64748b;">KKP-P1 • Rp 450.000.000</span>
+        </div>
+        <span class="kkp-tag" id="sidebar-aje1">KOREKSI</span>
+      </div>
+      <div class="kkp-row">
+        <div>
+          <strong>AJE-02</strong> Lapping Kas<br>
+          <span style="font-size:0.74rem; color:#64748b;">KKP-P2 • Rp 120.000.000</span>
+        </div>
+        <span class="kkp-tag" id="sidebar-aje2">KOREKSI</span>
+      </div>
+      <div class="kkp-row">
+        <div>
+          <strong>AJE-03</strong> Cadangan Piutang<br>
+          <span style="font-size:0.74rem; color:#64748b;">KKP-P3 • <span id="sidebar-aje3-val">Rp 135.000.000</span></span>
+        </div>
+        <span class="kkp-tag" id="sidebar-aje3">KOREKSI</span>
+      </div>
+      <button class="btn btn-accent" style="width:100%; margin-top:12px;" onclick="openMemoModal()">📄 Lihat & Salin Memo Audit Final</button>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN WORKSPACE -->
+  <main class="main-workspace">
+    <!-- Top KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Salah Saji Teridentifikasi</div>
+        <div class="kpi-value" id="kpi-total-misstatement">Rp 705.000.000</div>
+        <div class="kpi-sub">Akumulasi AJE-01 + AJE-02 + AJE-03</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Batas Materialitas (TER)</div>
+        <div class="kpi-value">Rp 250.000.000</div>
+        <div class="kpi-sub" id="kpi-mat-ratio">282% dari Tolerable Misstatement</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Salah Saji Belum Dikoreksi</div>
+        <div class="kpi-value" id="kpi-unadjusted" style="color:var(--accent);">Rp 705.000.000</div>
+        <div class="kpi-sub" id="kpi-mgmt-status">Status: Manajemen Menolak AJE</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rekomendasi Opini Audit</div>
+        <div class="kpi-value" id="kpi-opinion" style="font-size:0.98rem; color:var(--accent);">Qualified / Adverse</div>
+        <div class="kpi-sub">Evaluasi Keseluruhan PT SMLN</div>
+      </div>
+    </section>
+
+    <!-- 3D Book Stage -->
+    <section class="book-container-card">
+      <div class="stage-3d">
+        <div class="book-3d" id="book">
+          <div class="book-binding"></div>
+
+          <!-- =========================================================
+               SPREAD 1: ARENS CH 16 - LO 16-1 METHODOLOGY & OBJECTIVES
+               ========================================================= -->
+          <div class="chapter-spread active" id="ch-1">
+            <div class="page page-left">
+              <span class="chapter-tag">Arens Bab 16 • LO 16-1 (Hal. 569–576)</span>
+              <h2 class="page-title">Metodologi Perancangan Pengujian Rincian Saldo</h2>
+              <p class="theory-text">
+                Dalam <strong>Arens Edisi ke-18 Bab 16</strong>, perancangan <em>Tests of Details of Balances</em> untuk Piutang Usaha mengikuti kerangka tiga tahap (<em>Figure 16-1</em>):
+              </p>
+              <p class="theory-text">
+                <span class="step-badge">Tahap I</span> Identifikasi risiko bisnis klien, tetapkan <strong>Performance Materiality</strong>, dan nilai <strong>Inherent Risk (IR)</strong> untuk Piutang Usaha.<br>
+                <span class="step-badge">Tahap II</span> Nilai <strong>Control Risk (CR)</strong> pada siklus penjualan & penagihan, rancang serta lakukan <em>Tests of Controls</em> (TOC), <em>Substantive Tests of Transactions</em> (STOT), dan <em>Substantive Analytical Procedures</em>.<br>
+                <span class="step-badge">Tahap III</span> Tentukan <strong>Planned Detection Risk (PDR)</strong> untuk setiap tujuan audit saldo piutang guna merancang ukuran sampel, item yang dipilih, dan waktu pengujian.
+              </p>
+
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>8 Balance-Related Audit Objectives</th>
+                    <th>Fokus Pengujian Piutang Usaha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>1. Detail Tie-In</strong></td><td>Aged trial balance cocok dengan master file & GL.</td></tr>
+                  <tr><td><strong>2. Existence</strong></td><td>Piutang tercatat benar-benar ada (Konfirmasi).</td></tr>
+                  <tr><td><strong>3. Completeness</strong></td><td>Seluruh piutang yang ada telah dicatat.</td></tr>
+                  <tr><td><strong>4. Accuracy</strong></td><td>Jumlah tagihan sesuai faktur & pengiriman.</td></tr>
+                  <tr><td><strong>5. Classification</strong></td><td>Pisahkan piutang afiliasi, karyawan, & wesel.</td></tr>
+                  <tr><td><strong>6. Cutoff</strong></td><td>Transaksi akhir tahun dicatat di periode tepat.</td></tr>
+                  <tr><td><strong>7. Realizable Value</strong></td><td>Piutang disajikan neto setelah penyisihan (CKPN).</td></tr>
+                  <tr><td><strong>8. Rights</strong></td><td>Piutang milik klien (tidak digadaikan/dijual).</td></tr>
+                </tbody>
+              </table>
+
+              <div class="teacher-guide">
+                <h4>🎓 Catatan Pengajaran Arens Bab 16 (LO 16-1)</h4>
+                <p>Tekankan hubungan antara TOC/STOT (Bab 14) dengan bukti pengujian rincian saldo (Bab 16): jika hasil pengujian pengendalian lebih buruk dari ekspektasi, CR meningkat sehingga PDR harus diturunkan dan bukti substantif saldo ditambah.</p>
+              </div>
+            </div>
+
+            <div class="page page-right">
+              <div class="interactive-lab">
+                <div class="lab-header">
+                  <span>SIMULATOR MODEL RISIKO AUDIT (ARENS FIG. 16-1)</span>
+                  <span style="color:var(--accent);">LO 16-1</span>
+                </div>
+
+                <div class="control-group">
+                  <label>Acceptable Audit Risk (AAR):</label>
+                  <select id="arens-aar" onchange="updateArensRiskLab()">
+                    <option value="LOW" selected>Rendah (Low) — Entitas Publik / Kreditur Ketat</option>
+                    <option value="MEDIUM">Sedang (Medium) — Risiko Pengguna Moderat</option>
+                    <option value="HIGH">Tinggi (High) — Kepemilikan Terbatas</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label>Inherent Risk (IR) Piutang Usaha:</label>
+                  <select id="arens-ir" onchange="updateArensRiskLab()">
+                    <option value="HIGH" selected>Tinggi (High) — Syarat penjualan kompleks / fluktuasi ekonomi</option>
+                    <option value="MEDIUM">Sedang (Medium) — Transaksi standar</option>
+                    <option value="LOW">Rendah (Low) — Pelanggan stabil & rutin</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label>Control Risk (CR) Siklus Penjualan & Penagihan:</label>
+                  <select id="arens-cr" onchange="updateArensRiskLab()">
+                    <option value="HIGH" selected>Tinggi (High) — Pengendalian lemah / ditemukan penyimpangan</option>
+                    <option value="MEDIUM">Sedang (Medium) — Pengendalian cukup efektif</option>
+                    <option value="LOW">Rendah (Low) — Pengendalian otomatis & teruji efektif</option>
+                  </select>
+                </div>
+
+                <div style="margin: 10px 0; padding: 12px; background: #e0f2fe; border-radius: 6px; font-size: 0.84rem;">
+                  <strong>Planned Detection Risk (PDR):</strong> <span id="arens-pdr-result" style="font-weight:800; color:#b91c1c;">SANGAT RENDAH (Very Low)</span>
+                </div>
+
+                <div class="kertas-kerja-card">
+                  <strong>IMPLIKASI BUKTI AUDIT (ARENS MATRIX):</strong>
+                  <p id="arens-evidence-desc" style="font-family:sans-serif; font-size:0.81rem; margin-top:6px; line-height:1.45;">
+                    Karena AAR Rendah sementara IR & CR Tinggi, auditor harus menetapkan Planned Detection Risk Sangat Rendah. Konsekuensinya: <strong>Ukuran sampel konfirmasi piutang diperbesar, pengujian dilakukan pada tanggal neraca (year-end), dan digunakan konfirmasi positif.</strong>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =========================================================
+               SPREAD 2: ARENS CH 16 - LO 16-2 DESIGNING TESTS & AGING
+               ========================================================= -->
+          <div class="chapter-spread" id="ch-2">
+            <div class="page page-left">
+              <span class="chapter-tag">Arens Bab 16 • LO 16-2 (Hal. 576–583)</span>
+              <h2 class="page-title">Perancangan Tests of Details & Aged Trial Balance</h2>
+              <p class="theory-text">
+                Titik awal pengujian rincian saldo piutang adalah memperoleh <strong>Aged Trial Balance</strong> yang mengelompokkan saldo setiap pelanggan berdasarkan lama waktu sejak tanggal penagihan (0–30 hari, 31–60 hari, 61–90 hari, 91–120 hari, dan &gt;120 hari).
+              </p>
+              <p class="theory-text">
+                <strong>Prosedur Analitis Substantif (Arens Figure 16-4):</strong>
+              </p>
+              <ul style="font-size:0.84rem; padding-left:18px; line-height:1.48; margin-bottom:10px; color:#3b3a36;">
+                <li><strong>Gross Margin %:</strong> Penurunan tajam dapat mengindikasikan penjualan fiktif atau piutang tidak tertagih.</li>
+                <li><strong>Accounts Receivable Turnover & Days to Collect:</strong> Kenaikan hari penagihan menandakan masalah kolektibilitas atau pelonggaran kredit.</li>
+                <li><strong>Allowance for Uncollectible Accounts / Gross AR:</strong> Penurunan rasio ini ketika piutang menua menandakan <em>understatement</em> beban kerugian piutang.</li>
+                <li><strong>Bad Debt Expense / Net Sales:</strong> Mengevaluasi kewajaran penyisihan tahun berjalan dibanding tren historis.</li>
+              </ul>
+
+              <div class="sticky-note">
+                <strong>Cutoff Misstatements (Arens Hal. 580):</strong> Auditor memverifikasi 3 jenis pisah batas: (1) <em>Sales Cutoff</em> (bandingkan faktur terakhir dengan <em>bill of lading</em>), (2) <em>Sales Returns & Allowances Cutoff</em>, dan (3) <em>Cash Receipts Cutoff</em> (telusuri setoran kas akhir tahun ke rekening koran awal tahun berikutnya).
+              </div>
+
+              <div class="teacher-guide">
+                <h4>🎓 Catatan Pengajaran Arens Bab 16 (LO 16-2)</h4>
+                <p>Jelaskan bahwa menguji <em>Realizable Value</em> (penyisihan piutang) bergantung pada keakuratan pengelompokan umur pada <em>Aged Trial Balance</em>. Auditor wajib menguji ulang tanggal faktur sampel pelanggan untuk memastikan tidak ada manipulasi umur piutang.</p>
+              </div>
+            </div>
+
+            <div class="page page-right">
+              <div class="interactive-lab">
+                <div class="lab-header">
+                  <span>LAB ANALISIS AGED TRIAL BALANCE (LO 16-2)</span>
+                  <span style="color:var(--accent);">REALIZABLE VALUE</span>
+                </div>
+
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Kategori Umur</th>
+                      <th>Saldo Piutang</th>
+                      <th>Tarif Historis</th>
+                      <th>Estimasi CKPN</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>Belum Jatuh Tempo</td><td>Rp 1.200.000.000</td><td>1%</td><td>Rp 12.000.000</td></tr>
+                    <tr><td>1 – 30 Hari</td><td>Rp 450.000.000</td><td>3%</td><td>Rp 13.500.000</td></tr>
+                    <tr><td>31 – 60 Hari</td><td>Rp 220.000.000</td><td>10%</td><td>Rp 22.000.000</td></tr>
+                    <tr><td>61 – 120 Hari</td><td>Rp 150.000.000</td><td>25%</td><td>Rp 37.500.000</td></tr>
+                    <tr><td>&gt; 120 Hari</td><td>Rp 180.000.000</td><td id="aging-rate-cell">75%</td><td id="aging-est-cell">Rp 135.000.000</td></tr>
+                  </tbody>
+                </table>
+
+                <div class="control-group">
+                  <label>Simulasi Tarif Kerugian Kategori &gt;120 Hari (Berdasarkan Kondisi Ekonomi):</label>
+                  <input type="range" id="arens-aging-slider" min="25" max="100" value="75" oninput="updateArensAgingLab()">
+                  <span style="font-size:0.78rem; color:#475569;">Saldo CKPN tercatat di buku klien: <strong>Rp 85.000.000</strong></span>
+                </div>
+
+                <div class="kertas-kerja-card">
+                  <strong>EVALUASI KECUKUPAN PENYISIHAN (CKPN):</strong>
+                  <p id="arens-aging-summary" style="font-family:sans-serif; font-size:0.81rem; margin-top:5px; line-height:1.45;">
+                    Total CKPN wajar menurut auditor: <strong>Rp 220.000.000</strong> vs Buku Klien <strong>Rp 85.000.000</strong>. Terdapat kekurangan penyisihan (<em>understatement</em> CKPN) sebesar <strong>Rp 135.000.000</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =========================================================
+               SPREAD 3: ARENS CH 16 - LO 16-3 CONFIRMATION TYPES & TIMING
+               ========================================================= -->
+          <div class="chapter-spread" id="ch-3">
+            <div class="page page-left">
+              <span class="chapter-tag">Arens Bab 16 • LO 16-3 (Hal. 583–587)</span>
+              <h2 class="page-title">Konfirmasi Piutang: Tipe & Waktu Pengiriman</h2>
+              <p class="theory-text">
+                Konfirmasi piutang usaha merupakan komunikasi tertulis langsung antara pelanggan dan auditor. Standar audit mewajibkan konfirmasi piutang kecuali jika: (1) piutang tidak material, (2) konfirmasi tidak efektif (tingkat respons sangat rendah/tidak andal), atau (3) gabungan risiko bawaan dan risiko pengendalian rendah serta bukti substantif lain sudah memadai.
+              </p>
+
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>Aspek</th>
+                    <th>Konfirmasi Positif</th>
+                    <th>Konfirmasi Negatif</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Instruksi</strong></td>
+                    <td>Pelanggan wajib membalas baik saldo cocok maupun berbeda.</td>
+                    <td>Pelanggan membalas <strong>hanya jika</strong> saldo menurut pelanggan berbeda.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Keandalan Bukti</strong></td>
+                    <td>Sangat tinggi (bukti langsung). Varian: <em>Blank Confirmation</em> & <em>Invoice Confirmation</em>.</td>
+                    <td>Lebih rendah (tidak ada balasan bukan jaminan pelanggan memverifikasi).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Syarat Penggunaan</strong></td>
+                    <td>Dapat digunakan pada segala kondisi risiko.</td>
+                    <td>Hanya jika <strong>keempat syarat</strong> terpenuhi: (1) banyak akun bersaldo kecil, (2) RMM rendah, (3) tingkat pengecualian sangat rendah, (4) pelanggan memberi perhatian serius.</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="predict-box">
+                <h4>💡 Timing Pengiriman Konfirmasi (Arens Hal. 586)</h4>
+                <p style="font-size:0.81rem; margin-bottom:6px;">Kapan auditor boleh mengirim konfirmasi pada tanggal interim (misal 30 November) sebelum tanggal neraca 31 Desember?</p>
+                <button class="flap-btn" onclick="toggleFlap('flap-arens-timing')">Buka Kriteria Standar ▾</button>
+                <div class="flap-content" id="flap-arens-timing">
+                  Konfirmasi interim hanya diperbolehkan jika <strong>pengendalian internal efektif (CR rendah)</strong>. Auditor wajib melakukan <em>roll-forward testing</em> (menguji transaksi penjualan, penerimaan kas, dan memo kredit selama bulan Desember) untuk menghubungkan saldo interim ke saldo akhir tahun.
+                </div>
+              </div>
+
+              <div class="teacher-guide">
+                <h4>🎓 Catatan Pengajaran Arens Bab 16 (LO 16-3)</h4>
+                <p>Bandingkan <em>Blank Confirmation Form</em> (meminta pelanggan mengisi sendiri saldonya — lebih andal tetapi tingkat respons lebih rendah) dengan konfirmasi positif standar yang mencantumkan saldo klien.</p>
+              </div>
+            </div>
+
+            <div class="page page-right">
+              <div class="interactive-lab">
+                <div class="lab-header">
+                  <span>ASISTEN KEPUTUSAN KONFIRMASI (ARENS LO 16-3)</span>
+                  <span style="color:var(--accent);">STANDAR AUDIT</span>
+                </div>
+
+                <div class="control-group">
+                  <label>Karakteristik Populasi & Saldo Piutang:</label>
+                  <select id="arens-conf-pop" onchange="updateArensConfirmLab()">
+                    <option value="LARGE_FEW" selected>Sedikit pelanggan dengan saldo individual sangat besar (B2B)</option>
+                    <option value="SMALL_MANY">Ribuan pelanggan ritel dengan saldo individual kecil & homogen</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label>Penilaian Risk of Material Misstatement (RMM):</label>
+                  <select id="arens-conf-rmm" onchange="updateArensConfirmLab()">
+                    <option value="HIGH" selected>Tinggi / Moderat — Terdapat risiko pisah batas atau kecurangan</option>
+                    <option value="LOW">Sangat Rendah — Pengendalian internal sangat kuat & terbukti</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label>Ekspektasi Perhatian Pelanggan terhadap Surat Konfirmasi:</label>
+                  <select id="arens-conf-attn" onchange="updateArensConfirmLab()">
+                    <option value="LOW" selected>Kurang Diperhatikan (banyak pelanggan mengabaikan surat)</option>
+                    <option value="HIGH">Tinggi (pelanggan rutin merekonsiliasi tagihan)</option>
+                  </select>
+                </div>
+
+                <div style="margin: 10px 0; padding: 11px; background: #fef3c7; border-radius: 6px; font-size: 0.84rem;">
+                  <strong>Rekomendasi Instrumen:</strong> <span id="arens-conf-type" style="font-weight:800; color:#92400e;">Konfirmasi Positif (Year-End)</span>
+                </div>
+
+                <div class="kertas-kerja-card">
+                  <strong>JUSTIFIKASI STANDAR AUDIT (AU-C 505 / AS 2310):</strong>
+                  <p id="arens-conf-reason" style="font-family:sans-serif; font-size:0.81rem; margin-top:5px; line-height:1.45;">
+                    Konfirmasi negatif dilarang digunakan karena saldo individual besar dan RMM tidak rendah. Auditor wajib mengirim <strong>Konfirmasi Positif</strong> (atau <em>Blank Confirmation</em> untuk akun berisiko tinggi) pada tanggal neraca dan mengontrol penuh pengiriman serta penerimaan balasan.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =========================================================
+               SPREAD 4: ARENS CH 16 - LO 16-3/4 SAMPLE, NONRESPONSE & DIFF
+               ========================================================= -->
+          <div class="chapter-spread" id="ch-4">
+            <div class="page page-left">
+              <span class="chapter-tag">Arens Bab 16 • LO 16-3 & 16-4 (Hal. 587–592)</span>
+              <h2 class="page-title">Ukuran Sampel, Non-Respons & Analisis Selisih</h2>
+              <p class="theory-text">
+                <strong>Faktor Ukuran Sampel Konfirmasi:</strong> Dipengaruhi oleh (1) <em>Performance Materiality</em>, (2) <em>Inherent Risk</em>, (3) <em>Control Risk</em>, (4) <em>Achieved Detection Risk</em> dari pengujian substantif lain, dan (5) Tipe konfirmasi (konfirmasi negatif butuh sampel jauh lebih besar dibanding positif). Auditor biasanya menggunakan <em>stratified sampling</em> untuk memilih seluruh saldo besar dan sampel acak pada saldo kecil.
+              </p>
+              <p class="theory-text">
+                <strong>Prosedur Alternatif untuk Non-Respons:</strong> Jika konfirmasi positif kedua/ketiga tetap tidak dibalas, auditor <strong>tidak boleh</strong> menganggap saldo tersebut benar, melainkan wajib melakukan:
+              </p>
+              <ul style="font-size:0.83rem; padding-left:18px; line-height:1.45; margin-bottom:10px; color:#3b3a36;">
+                <li><strong>Subsequent Cash Receipts:</strong> Memeriksa bukti penerimaan kas setelah tanggal neraca (rekening koran & <em>remittance advice</em>).</li>
+                <li><strong>Duplicate Sales Invoices:</strong> Memverifikasi penerbitan faktur penjualan aktual dan tanggal penagihan.</li>
+                <li><strong>Shipping Documents:</strong> Memeriksa <em>bill of lading</em> untuk membuktikan barang benar-benar dikirim sebelum akhir tahun.</li>
+                <li><strong>Correspondence with Client:</strong> Meninjau korespondensi sengketa atau penagihan.</li>
+              </ul>
+
+              <div class="sticky-note">
+                <strong>4 Penyebab Selisih Konfirmasi (Arens Hal. 589):</strong> (1) <em>Payment has already been made</em> (uang dalam perjalanan), (2) <em>Goods have not been received</em> (barang dalam perjalanan), (3) <em>The goods have been returned</em> (retur belum dicatat), dan (4) <em>Clerical errors and disputed amounts</em> (kesalahan hitung/sengketa harga).
+              </div>
+
+              <div class="teacher-guide">
+                <h4>🎓 Catatan Pengajaran Arens Bab 16 (LO 16-4)</h4>
+                <p>Hubungkan 4 penyebab selisih ini langsung dengan kasus PT SMLN di Spread 5 & 6: <em>Goods not received</em> pada FOB Destination memicu masalah <em>cutoff</em> (AJE-01), sedangkan <em>Payment already made</em> yang tertunda penyetorannya mengungkap <em>lapping</em> (AJE-02).</p>
+              </div>
+            </div>
+
+            <div class="page page-right">
+              <div class="interactive-lab">
+                <div class="lab-header">
+                  <span>ANALYZER SELISIH KONFIRMASI (ARENS LO 16-3)</span>
+                  <span style="color:var(--accent);">FOLLOW-UP</span>
+                </div>
+
+                <div class="control-group">
+                  <label>Pilih Jenis Selisih pada Balasan Konfirmasi Pelanggan:</label>
+                  <select id="arens-diff-type" onchange="updateArensDiffLab()">
+                    <option value="PAY_TRANSIT" selected>1. Pelanggan sudah membayar sebelum 31 Des (Payment in Transit)</option>
+                    <option value="GOODS_TRANSIT">2. Pelanggan belum menerima barang hingga Januari (Goods in Transit)</option>
+                    <option value="RETURNED">3. Pelanggan telah mengembalikan barang sebelum 31 Des</option>
+                    <option value="DISPUTE">4. Pelanggan menolak selisih harga / kerusakan barang</option>
+                  </select>
+                </div>
+
+                <div style="margin: 10px 0; padding: 11px; background: #e0f2fe; border-radius: 6px; font-size: 0.83rem;">
+                  <strong>Klasifikasi Audit:</strong> <span id="arens-diff-class" style="font-weight:700; color:#0369a1;">Timing Difference vs Potensi Lapping/Cutoff Kas</span>
+                </div>
+
+                <div class="kertas-kerja-card">
+                  <strong>PROSEDUR TINDAK LANJUT AUDITOR:</strong>
+                  <p id="arens-diff-action" style="font-family:sans-serif; font-size:0.81rem; margin-top:5px; line-height:1.45;">
+                    Auditor harus menelusuri tanggal setoran kas ke rekening koran awal Januari. Jika kas diterima klien sebelum 31 Des namun baru disetor beberapa hari kemudian tanpa alasan wajar, investigasi kemungkinan <strong>Lapping Kas</strong> atau <em>cash receipts cutoff error</em>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =========================================================
+               SPREAD 5 (ORIGINAL CHAPTER 1): CUT-OFF FOB DESTINATION
+               ========================================================= -->
+          <div class="chapter-spread" id="ch-5">
+            <div class="page page-left">
+              <span class="chapter-tag">Bab 1 Kasus PT SMLN • Tujuan Audit Pisah Batas (Cut-Off)</span>
+              <h2 class="page-title">Pisah Batas Penjualan & Syarat Pengiriman</h2>
+              <p class="theory-text">
+                Berdasarkan <strong>Arens Bab 16</strong>, tujuan audit pisah batas (<em>timing/cutoff objective</em>) memverifikasi apakah transaksi penjualan dicatat pada periode akuntansi yang benar sesuai peralihan hak milik barang.
+              </p>
+              <p class="theory-text">
+                Pada kasus <strong>PT Surya Mandiri Logistik & Niaga (SMLN)</strong>, ditemukan transaksi pengiriman barang senilai <strong>Rp 450.000.000</strong> tanggal 30 Desember 2023 dengan syarat <strong>FOB Destination</strong>, di mana barang baru tiba di gudang pelanggan pada 3 Januari 2024.
+              </p>
+              
+              <div class="sticky-note">
+                <strong>Perhatian Auditor:</strong> Pendapatan tidak boleh diakui sebelum hak dan risiko beralih secara hukum ke pembeli. Pengakuan prematur menyebabkan <em>overstatement</em> penjualan dan piutang.
+              </div>
+
+              <div class="predict-box">
+                <h4>💡 Tebak Miskonsepsi Siswa</h4>
+                <p style="font-size: 0.83rem; margin-bottom:8px;">Jika faktur dan surat jalan terbit 30 Desember 2023 dengan FOB Destination, apakah sah diakui di 2023?</p>
+                <button class="flap-btn" onclick="toggleFlap('flap-1')">Buka Penjelasan ▾</button>
+                <div class="flap-content" id="flap-1">
+                  <strong>Salah!</strong> Banyak mahasiswa mengira tanggal faktur menentukan pendapatan. Pada <em>FOB Destination</em>, barang masih milik PT SMLN hingga diterima pelanggan (Januari 2024). Penjualan 2023 harus dibatalkan melalui jurnal eliminasi.
+                </div>
+              </div>
+
+              <div class="teacher-guide">
+                <h4>🎓 Panduan Pengajaran Dosen</h4>
+                <p>Tegaskan kepada mahasiswa untuk memeriksa <em>Bill of Lading / Bukti Tanda Terima Pelanggan</em>, bukan hanya Surat Perintah Jalan (DO). Hubungkan dengan risiko <em>management override</em> menjelang akhir tahun.</p>
+              </div>
+            </div>
+
+            <div class="page page-right">
+              <div class="interactive-lab">
+                <div class="lab-header">
+                  <span>LAB SIMULATOR PISAH BATAS</span>
+                  <span style="color:var(--accent);">KASUS KKP-P1</span>
+                </div>
+
+                <div class="control-group">
+                  <label>Pilih Tanggal Terima Barang di Pelanggan:</label>
+                  <select id="sel-shipping-date" onchange="updateCutoffLab()">
+                    <option value="2023-12-30">30 Desember 2023 (Tiba Sebelum Tutup Buku)</option>
+                    <option value="2024-01-03" selected>03 Januari 2024 (Tiba Setelah Tutup Buku)</option>
+                  </select>
+                </div>
+
+                <div class="control-group">
+                  <label>Syarat Penyerahan Barang (Incoterms):</label>
+                  <select id="sel-shipping-term" onchange="updateCutoffLab()">
+                    <option value="FOB_DEST" selected>FOB Destination (Hak beralih saat tiba)</option>
+                    <option value="FOB_SHIP">FOB Shipping Point (Hak beralih saat keluar gudang)</option>
+                  </select>
+                </div>
+
+                <div style="margin: 12px 0; padding: 11px; background: #e0f2fe; border-radius: 6px; font-size: 0.83rem;">
+                  <strong>Status Audit:</strong> <span id="cutoff-status" style="font-weight: 700; color: #b91c1c;">Memerlukan Jurnal Penyesuaian (AJE) — Salah Saji Pisah Batas</span>
+                </div>
+
+                <div class="kertas-kerja-card">
+                  <strong>USULAN JURNAL AUDIT (AJE-01):</strong>
+                  <div id="cutoff-journal" class="journal-entry" style="margin-top: 8px;">
+                    [Dr] Penjualan ........................ Rp 450.000.000<br>
+                    <span class="credit">[Cr] Piutang Usaha ................. Rp 450.000.000</span><br>
+                    [Dr] Persediaan Barang (Transit) ..... Rp 315.000.000<br>
+                    <span class="credit">[Cr] Beban Pokok Penjualan (HPP) ... Rp 315.000.000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =========================================================
+               SPREAD 6 (ORIGINAL CHAPTER 2): KONFIRMASI PIUTANG & LAPPING
+               ========================================================= -->
+          <div class="chapter-spread" id="ch-6">
+            <div class="page page-left">
+              <span class="chapter-tag">Bab 2 Kasus PT SMLN • Pengujian Saldo Rinci (Arens Bab 16)</span>
+              <h2 class="page-title">Konfirmasi Piutang & Deteksi Lapping</h2>
+              <p class="theory-text">
+                Konfirmasi eksternal adalah prosedur audit primer untuk menguji asersi <strong>Eksistensi</strong> dan <strong>Keakuratan</strong> piutang usaha (Arens Bab 16).
+              </p>
+              <p class="theory-text">
+                KKP PT SMLN mendeteksi skema <strong>Lapping Kas</strong> pada debitur PT Sentosa Niaga. Kas masuk dari pelanggan dicuri oleh staf penagihan untuk menutupi pencurian kas dari pelanggan sebelumnya yang belum disetor ke bank.
+              </p>
+
+              <div class="sticky-note">
+                <strong>Arens Rule:</strong> Auditor wajib mengontrol langsung pengiriman dan penerimaan surat konfirmasi independen tanpa campur tangan staf klien.
+              </div>
+
+              <div class="teacher-guide">
+                <h4>🎓 Catatan Dosen & Pertanyaan Diskusi</h4>
+                <p>Tanyakan pada kelas: <em>"Mengapa konfirmasi positif lebih efektif daripada konfirmasi negatif dalam mengungkap kecurangan lapping kas?"</em></p>
+              </div>
+            </div>
+
+            <div class="page page-right">
+              <div class="interactive-lab">
+                <div class="lab-header">
+                  <span>DETEKTOR LAPPING KAS</span>
+                  <span style="color:var(--accent);">KASUS KKP-P2</span>
+                </div>
+
+                <div class="control-group">
+                  <label>Hasil Konfirmasi Pelanggan (PT Sentosa):</label>
+                  <select id="sel-confirm-diff" onchange="updateLappingLab()">
+                    <option value="DIFF_FOUND" selected>Selisih: Pelanggan klaim telah bayar Rp 120.000.000</option>
+                    <option value="NO_DIFF">Cocok / Tidak Ada Selisih</option>
+                  </select>
+                </div>
+
+                <div class="kertas-kerja-card">
+                  <strong>TEMUAN SUBSTANTIF AUDIT:</strong>
+                  <p id="lapping-desc" style="margin-top: 5px; font-family: sans-serif; font-size: 0.82rem; line-height: 1.45;">
+                    Indikasi Lapping: Bukti transfer pelanggan tertanggal 20 Des 2023, namun bukti kas masuk resmi perusahaan tertanggal 05 Jan 2024. Terjadi penundaan penyetoran kas (delayed deposit).
+                  </p>
+                  <hr style="margin: 8px 0;">
+                  <div id="lapping-journal" class="journal-entry">
+                    [Dr] Piutang Lain-lain (Staf Penagihan) ... Rp 120.000.000<br>
+                    <span class="credit">[Cr] Piutang Usaha ......................... Rp 120.000.000</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =========================================================
+               SPREAD 7 (ORIGINAL CHAPTER 3): REALIZABLE VALUE & CADANGAN
+               ========================================================= -->
+          <div class="chapter-spread" id="ch-7">
+            <div class="page page-left">
+              <span class="chapter-tag">Bab 3 Kasus PT SMLN • Realizable Value Objective</span>
+              <h2 class="page-title">Nilai Realisasi Bersih (Cadangan Piutang)</h2>
+              <p class="theory-text">
+                Tujuan audit <em>Realizable Value</em> memastikan bahwa saldo piutang disajikan sebesar nilai yang wajar dan dapat ditagih, setelah memperhitungkan cadangan kerugian penurunan nilai (CKPN/ECL).
+              </p>
+              <p class="theory-text">
+                Audit PT SMLN menemukan saldo piutang macet lebih dari 120 hari sebesar <strong>Rp 180.000.000</strong> milik debitur yang telah pailit, namun belum disisihkan dalam cadangan kerugian piutang oleh manajemen.
+              </p>
+
+              <div class="teacher-guide">
+                <h4>🎓 Kunci Evaluasi Dosen</h4>
+                <p>Tunjukkan bagaimana salah saji cadangan piutang berdampak langsung pada laba bersih periode berjalan dan rasio lancar (Current Ratio).</p>
+              </div>
+            </div>
+
+            <div class="page page-right">
+              <div class="interactive-lab">
+                <div class="lab-header">
+                  <span>KALKULATOR UMUR PIUTANG (AGING)</span>
+                  <span style="color:var(--accent);">KASUS KKP-P3</span>
+                </div>
+
+                <div class="control-group">
+                  <label>Persentase Estimasi Piutang Tak Tertagih (&gt;120 Hari):</label>
+                  <input type="range" id="slider-baddebt" min="10" max="100" value="75" oninput="updateBadDebtLab()">
+                  <span id="baddebt-val" style="font-weight: 700; font-size: 0.85rem;">75%</span>
+                </div>
+
+                <div class="kertas-kerja-card">
+                  <strong>ESTIMASI KOREKSI CADANGAN:</strong>
+                  <p style="margin-top: 5px; font-family: sans-serif; font-size: 0.82rem;">
+                    Total Usulan Beban Kerugian Piutang: <br>
+                    <strong id="baddebt-calc" style="font-size: 1rem; color: var(--accent);">Rp 135.000.000</strong>
+                  </p>
+                  <hr style="margin: 8px 0;">
+                  <div class="journal-entry">
+                    [Dr] Beban Kerugian Piutang ................. <span id="baddebt-dr">Rp 135.000.000</span><br>
+                    <span class="credit">[Cr] Cadangan Kerugian Piutang ... <span id="baddebt-cr">Rp 135.000.000</span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =========================================================
+               SPREAD 8 (ORIGINAL CHAPTER 4): MATERIALITAS & OPINI AUDIT
+               ========================================================= -->
+          <div class="chapter-spread" id="ch-8">
+            <div class="page page-left">
+              <span class="chapter-tag">Bab 4 Kasus PT SMLN • Tantangan Mini-Game Audit</span>
+              <h2 class="page-title">Penetapan Opini Auditor</h2>
+              <p class="theory-text">
+                Berdasarkan KKP PT SMLN, <strong>Tolerable Misstatement (Materialitas Pelaksanaan)</strong> ditetapkan sebesar <strong>Rp 250.000.000</strong>.
+              </p>
+              <p class="theory-text">
+                Jika total salah saji yang tidak dikoreksi melebihi batas materialitas dan manajemen menolak membukukan usulan AJE auditor, auditor wajib memodifikasi opini audit.
+              </p>
+
+              <div class="predict-box">
+                <h4>Evaluasi Salah Saji Teridentifikasi:</h4>
+                <ul style="font-size: 0.82rem; padding-left: 18px; line-height: 1.45;">
+                  <li>AJE 1 (Pisah Batas): <strong id="list-aje1">Rp 450.000.000</strong></li>
+                  <li>AJE 2 (Lapping Kas): <strong id="list-aje2">Rp 120.000.000</strong></li>
+                  <li>AJE 3 (Cadangan Piutang): <strong id="list-aje3">Rp 135.000.000</strong></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="page page-right">
+              <div class="interactive-lab">
+                <div class="lab-header">
+                  <span>SIMULATOR OPINI AUDIT AKHIR</span>
+                  <span style="color:var(--accent);">FINAL AUDIT TEST</span>
+                </div>
+
+                <div class="control-group">
+                  <label>Sikap Manajemen PT SMLN terhadap Usulan AJE:</label>
+                  <select id="sel-mgmt-response" onchange="evaluateOpinion()">
+                    <option value="REJECT" selected>Menolak Seluruh Usulan Jurnal Koreksi</option>
+                    <option value="PARTIAL">Menerima Sebagian (Hanya AJE 2)</option>
+                    <option value="ACCEPT">Menerima dan Membukukan Seluruh AJE</option>
+                  </select>
+                </div>
+
+                <div style="margin: 12px 0; padding: 14px; border-radius: 6px; text-align: center; background: #fee2e2;" id="opinion-result-box">
+                  <span style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px; color:#7f1d1d;">Rekomendasi Opini Auditor:</span>
+                  <h3 id="opinion-text" style="color: var(--accent); margin-top: 5px; font-size:1.05rem;">Wajar Dengan Pengecualian / Tidak Wajar</h3>
+                </div>
+
+                <div class="kertas-kerja-card">
+                  <strong>ANALISIS AMBANG MATERIALITAS:</strong>
+                  <p id="opinion-analysis" style="font-family: sans-serif; font-size: 0.82rem; margin-top: 6px; line-height:1.45;">
+                    Total salah saji tidak dikoreksi (Rp 705.000.000) > Batas Materialitas (Rp 250.000.000). Salah saji bersifat material dan pervasif terhadap laporan keuangan.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="book-footer">
+        <button class="btn nav-btn" id="btn-prev" onclick="changeChapter(-1)">◀ Halaman Sebelumnya</button>
+        <span class="page-indicator" id="page-indicator">Spread 1 dari 8 • Metodologi Arens Bab 16 (LO 16-1)</span>
+        <button class="btn nav-btn" id="btn-next" onclick="changeChapter(1)">Halaman Selanjutnya ▶</button>
+      </div>
+    </section>
+
+    <!-- Bottom Financial Impact Comparison Table -->
+    <section class="card-panel">
+      <div class="panel-title">
+        <span>Simulasi Dampak Laporan Keuangan PT SMLN (Real-Time Ledger)</span>
+        <span style="font-size:0.75rem; font-weight:600; color:#64748b;">Sinkron otomatis dengan seluruh lab interaktif</span>
+      </div>
+      <table class="impact-table">
+        <thead>
+          <tr>
+            <th>Pos Laporan Keuangan (31 Des 2023)</th>
+            <th>Saldo Pre-Audit (Klien)</th>
+            <th>Total Usulan Koreksi (AJE)</th>
+            <th>Saldo Audited (Seharusnya)</th>
+            <th>Saldo Dilaporkan Klien</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Penjualan Bersih</strong></td>
+            <td>Rp 8.500.000.000</td>
+            <td id="tbl-sales-aje" style="color:#b91c1c;">(Rp 450.000.000)</td>
+            <td id="tbl-sales-aud">Rp 8.050.000.000</td>
+            <td id="tbl-sales-rep">Rp 8.500.000.000</td>
+          </tr>
+          <tr>
+            <td><strong>Piutang Usaha (Bruto)</strong></td>
+            <td>Rp 2.200.000.000</td>
+            <td id="tbl-ar-aje" style="color:#b91c1c;">(Rp 570.000.000)</td>
+            <td id="tbl-ar-aud">Rp 1.630.000.000</td>
+            <td id="tbl-ar-rep">Rp 2.200.000.000</td>
+          </tr>
+          <tr>
+            <td><strong>Cadangan Kerugian Piutang (CKPN)</strong></td>
+            <td>(Rp 85.000.000)</td>
+            <td id="tbl-ckpn-aje" style="color:#b91c1c;">(Rp 135.000.000)</td>
+            <td id="tbl-ckpn-aud">(Rp 220.000.000)</td>
+            <td id="tbl-ckpn-rep">(Rp 85.000.000)</td>
+          </tr>
+          <tr>
+            <td><strong>Laba Sebelum Pajak (EBT)</strong></td>
+            <td>Rp 1.450.000.000</td>
+            <td id="tbl-ebt-aje" style="color:#b91c1c;">(Rp 270.000.000)</td>
+            <td id="tbl-ebt-aud">Rp 1.180.000.000</td>
+            <td id="tbl-ebt-rep">Rp 1.450.000.000</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+
+<!-- Audit Memo Modal -->
+<div class="modal-backdrop" id="memo-modal" onclick="closeMemoModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="font-size:1.1rem; color:#1e293b;">Memo Kesimpulan Audit & Ikhtisar AJE — PT SMLN</h3>
+      <button class="btn" onclick="closeMemoModal()">✕ Tutup</button>
+    </div>
+    <div class="memo-box" id="memo-content"></div>
+    <div style="display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn btn-accent" onclick="copyMemo()">📋 Salin Teks Memo</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentChapter = 1;
+  const totalChapters = 8;
+  let audioEnabled = true;
+  let teacherMode = false;
+
+  const chapterTitles = {
+    1: "Metodologi Arens Bab 16 (LO 16-1)",
+    2: "Desain Tests of Details & Aging (LO 16-2)",
+    3: "Konfirmasi Piutang: Tipe & Timing (LO 16-3)",
+    4: "Sampel, Non-Respons & Selisih (LO 16-3/4)",
+    5: "Bab 1 PT SMLN: Cut-Off FOB Destination",
+    6: "Bab 2 PT SMLN: Konfirmasi & Lapping Kas",
+    7: "Bab 3 PT SMLN: Nilai Realisasi Bersih (CKPN)",
+    8: "Bab 4 PT SMLN: Penetapan Opini Auditor"
+  };
+
+  function formatRp(num) {
+    return "Rp " + Math.round(num).toLocaleString('id-ID');
+  }
+
+  function playPaperTurnSound() {
+    if (!audioEnabled) return;
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const bufferSize = audioCtx.sampleRate * 0.12;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+      }
+      const whiteNoise = audioCtx.createBufferSource();
+      whiteNoise.buffer = buffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(800, audioCtx.currentTime);
+      whiteNoise.connect(filter);
+      filter.connect(audioCtx.destination);
+      whiteNoise.start();
+    } catch (e) {}
+  }
+
+  function goToChapter(target) {
+    if (target < 1 || target > totalChapters || target === currentChapter) return;
+    playPaperTurnSound();
+    document.getElementById(`ch-${currentChapter}`).classList.remove('active');
+    document.getElementById(`nav-${currentChapter}`).classList.remove('active');
+    currentChapter = target;
+    document.getElementById(`ch-${currentChapter}`).classList.add('active');
+    document.getElementById(`nav-${currentChapter}`).classList.add('active');
+
+    const book = document.getElementById('book');
+    const rotateY = ((currentChapter - 1) % 4) * -3;
+    book.style.transform = `rotateY(${rotateY}deg)`;
+
+    document.getElementById('page-indicator').textContent = `Spread ${currentChapter} dari ${totalChapters} • ${chapterTitles[currentChapter]}`;
+    document.getElementById('btn-prev').disabled = (currentChapter === 1);
+    document.getElementById('btn-next').disabled = (currentChapter === totalChapters);
+
+    const pct = (currentChapter / totalChapters) * 100;
+    document.getElementById('progress-fill').style.width = pct + "%";
+    document.getElementById('progress-pct').textContent = `${currentChapter}/${totalChapters}`;
+  }
+
+  function changeChapter(direction) {
+    goToChapter(currentChapter + direction);
+  }
+
+  function toggleFlap(id) {
+    const el = document.getElementById(id);
+    el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+  }
+
+  function toggleAudio() {
+    audioEnabled = !audioEnabled;
+    document.getElementById('btn-audio').textContent = audioEnabled ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+  }
+
+  function toggleTeacherMode() {
+    teacherMode = !teacherMode;
+    document.body.classList.toggle('teacher-mode-active', teacherMode);
+    document.getElementById('btn-teacher-mode').textContent = teacherMode ? "🎓 Mode Dosen: ON" : "🎓 Mode Dosen: OFF";
+  }
+
+  /* =========================================================
+     ARENS CHAPTER 16 INTERACTIVE SIMULATORS (SPREADS 1-4)
+     ========================================================= */
+  function updateArensRiskLab() {
+    const aar = document.getElementById('arens-aar').value;
+    const ir = document.getElementById('arens-ir').value;
+    const cr = document.getElementById('arens-cr').value;
+    const pdrEl = document.getElementById('arens-pdr-result');
+    const descEl = document.getElementById('arens-evidence-desc');
+
+    if (aar === 'LOW' && (ir === 'HIGH' || cr === 'HIGH')) {
+      pdrEl.textContent = "SANGAT RENDAH (Very Low)";
+      pdrEl.style.color = "#b91c1c";
+      descEl.innerHTML = "Karena AAR Rendah sementara IR/CR Tinggi, auditor harus menetapkan Planned Detection Risk Sangat Rendah. Konsekuensinya: <strong>Ukuran sampel konfirmasi diperbesar, pengujian dilakukan pada tanggal neraca (year-end), dan digunakan konfirmasi positif.</strong>";
+    } else if (aar === 'HIGH' && ir === 'LOW' && cr === 'LOW') {
+      pdrEl.textContent = "TINGGI (High)";
+      pdrEl.style.color = "#15803d";
+      descEl.innerHTML = "Karena AAR Tinggi serta IR dan CR Rendah, auditor dapat menerima Planned Detection Risk Tinggi. Konsekuensinya: <strong>Ukuran sampel konfirmasi kecil, konfirmasi dapat dikirim pada tanggal interim, dan prosedur analitis substantif memadai.</strong>";
+    } else {
+      pdrEl.textContent = "MODERAT (Medium)";
+      pdrEl.style.color = "#b45309";
+      descEl.innerHTML = "Kombinasi risiko menghasilkan Planned Detection Risk Moderat. Auditor mengombinasikan <strong>konfirmasi positif untuk saldo besar</strong> dan <strong>prosedur analitis serta pengujian pisah batas standar</strong> pada akhir tahun.";
+    }
+  }
+
+  function updateArensAgingLab() {
+    const rate = parseInt(document.getElementById('arens-aging-slider').value, 10);
+    const estOver120 = 180000000 * (rate / 100);
+    const otherBuckets = 12000000 + 13500000 + 22000000 + 37500000; // 85.000.000
+    const totalWajar = otherBuckets + estOver120;
+    const shortage = totalWajar - 85000000;
+
+    document.getElementById('aging-rate-cell').textContent = rate + "%";
+    document.getElementById('aging-est-cell').textContent = formatRp(estOver120);
+    document.getElementById('arens-aging-summary').innerHTML =
+      `Total CKPN wajar menurut auditor: <strong>${formatRp(totalWajar)}</strong> vs Buku Klien <strong>Rp 85.000.000</strong>. Terdapat kekurangan penyisihan (<em>understatement</em> CKPN) sebesar <strong>${formatRp(shortage)}</strong>.`;
+  }
+
+  function updateArensConfirmLab() {
+    const pop = document.getElementById('arens-conf-pop').value;
+    const rmm = document.getElementById('arens-conf-rmm').value;
+    const attn = document.getElementById('arens-conf-attn').value;
+    const typeEl = document.getElementById('arens-conf-type');
+    const reasonEl = document.getElementById('arens-conf-reason');
+
+    if (pop === 'SMALL_MANY' && rmm === 'LOW' && attn === 'HIGH') {
+      typeEl.textContent = "Konfirmasi Negatif (atau Kombinasi)";
+      typeEl.style.color = "#15803d";
+      reasonEl.innerHTML = "Keempat syarat standar audit terpenuhi: populasi terdiri dari banyak akun bersaldo kecil, RMM gabungan rendah, tingkat pengecualian historis sangat rendah, dan pelanggan diyakini memberi perhatian pada surat konfirmasi.";
+    } else {
+      typeEl.textContent = "Konfirmasi Positif (Year-End)";
+      typeEl.style.color = "#b91c1c";
+      reasonEl.innerHTML = "Salah satu atau lebih syarat konfirmasi negatif tidak terpenuhi (saldo individual besar, RMM tidak rendah, atau perhatian penerima rendah). Auditor wajib menggunakan <strong>Konfirmasi Positif</strong> untuk memperoleh bukti langsung atas asersi Eksistensi & Akurasi.";
+    }
+  }
+
+  function updateArensDiffLab() {
+    const diff = document.getElementById('arens-diff-type').value;
+    const clsEl = document.getElementById('arens-diff-class');
+    const actEl = document.getElementById('arens-diff-action');
+
+    if (diff === 'PAY_TRANSIT') {
+      clsEl.textContent = "Timing Difference vs Potensi Lapping/Cutoff Kas";
+      actEl.innerHTML = "Auditor harus menelusuri tanggal setoran kas ke rekening koran awal Januari. Jika kas diterima klien sebelum 31 Des namun baru disetor beberapa hari kemudian tanpa alasan wajar, investigasi kemungkinan <strong>Lapping Kas</strong> atau <em>cash receipts cutoff error</em>.";
+    } else if (diff === 'GOODS_TRANSIT') {
+      clsEl.textContent = "Pengujian Pisah Batas Penjualan (Sales Cutoff)";
+      actEl.innerHTML = "Periksa <em>bill of lading</em> dan syarat pengiriman (<em>Incoterms</em>). Jika syaratnya <strong>FOB Destination</strong> dan barang belum diterima pelanggan pada 31 Des, penjualan belum sah diakui dan wajib dieliminasi melalui AJE.";
+    } else if (diff === 'RETURNED') {
+      clsEl.textContent = "Sales Returns & Allowances Cutoff";
+      actEl.innerHTML = "Periksa laporan penerimaan barang retur (<em>receiving report</em>) dan nota kredit (<em>credit memo</em>). Jika barang retur sudah diterima gudang klien sebelum 31 Des tetapi belum dicatat, buat jurnal penyesuaian retur penjualan.";
+    } else {
+      clsEl.textContent = "Sengketa Harga / Penurunan Nilai Piutang";
+      actEl.innerHTML = "Evaluasi korespondensi sengketa dengan pelanggan dan persetujuan manajemen. Jika sengketa valid, kurangi saldo piutang melalui nota kredit atau tingkatkan penyisihan piutang tak tertagih (<em>Realizable Value</em>).";
+    }
+  }
+
+  /* =========================================================
+     PT SMLN CASE SIMULATORS & LEDGER SYNC (SPREADS 5-8)
+     ========================================================= */
+  function updateCutoffLab() {
+    const date = document.getElementById('sel-shipping-date').value;
+    const term = document.getElementById('sel-shipping-term').value;
+    const status = document.getElementById('cutoff-status');
+    const journal = document.getElementById('cutoff-journal');
+
+    if (term === 'FOB_DEST' && date === '2024-01-03') {
+      status.textContent = "Memerlukan Jurnal Penyesuaian (AJE) — Salah Saji Pisah Batas";
+      status.style.color = "#b91c1c";
+      journal.innerHTML = `[Dr] Penjualan ........................ Rp 450.000.000<br>
+        <span class="credit">[Cr] Piutang Usaha ................. Rp 450.000.000</span><br>
+        [Dr] Persediaan Barang (Transit) ..... Rp 315.000.000<br>
+        <span class="credit">[Cr] Beban Pokok Penjualan (HPP) ... Rp 315.000.000</span>`;
+    } else {
+      status.textContent = "Pengakuan Tepat Periode (Tidak Memerlukan AJE)";
+      status.style.color = "#15803d";
+      journal.innerHTML = `<em>Tidak ada jurnal penyesuaian yang diperlukan. Hak kepemilikan telah beralih pada periode 2023.</em>`;
+    }
+    syncMasterDashboard();
+  }
+
+  function updateLappingLab() {
+    const diff = document.getElementById('sel-confirm-diff').value;
+    const desc = document.getElementById('lapping-desc');
+    const journal = document.getElementById('lapping-journal');
+
+    if (diff === 'DIFF_FOUND') {
+      desc.textContent = "Indikasi Lapping: Bukti transfer pelanggan tertanggal 20 Des 2023, namun bukti kas masuk resmi perusahaan tertanggal 05 Jan 2024. Terjadi penundaan penyetoran kas (delayed deposit).";
+      journal.innerHTML = `[Dr] Piutang Lain-lain (Staf Penagihan) ... Rp 120.000.000<br>
+        <span class="credit">[Cr] Piutang Usaha ......................... Rp 120.000.000</span>`;
+    } else {
+      desc.textContent = "Konfirmasi terkonfirmasi tanpa selisih. Prosedur alternatif tidak menemukan indikasi lapping pada sampel ini.";
+      journal.innerHTML = `<em>Saldo piutang sesuai. Tidak diperlukan usulan jurnal koreksi.</em>`;
+    }
+    syncMasterDashboard();
+  }
+
+  function updateBadDebtLab() {
+    const val = parseInt(document.getElementById('slider-baddebt').value, 10);
+    document.getElementById('baddebt-val').textContent = val + "%";
+    const amount = 180000000 * (val / 100);
+    const fmt = formatRp(amount);
+    document.getElementById('baddebt-calc').textContent = fmt;
+    document.getElementById('baddebt-dr').textContent = fmt;
+    document.getElementById('baddebt-cr').textContent = fmt;
+    syncMasterDashboard();
+  }
+
+  function evaluateOpinion() {
+    syncMasterDashboard();
+  }
+
+  function syncMasterDashboard() {
+    const date = document.getElementById('sel-shipping-date').value;
+    const term = document.getElementById('sel-shipping-term').value;
+    const aje1 = (term === 'FOB_DEST' && date === '2024-01-03') ? 450000000 : 0;
+    const cogs1 = (aje1 > 0) ? 315000000 : 0;
+
+    const diff = document.getElementById('sel-confirm-diff').value;
+    const aje2 = (diff === 'DIFF_FOUND') ? 120000000 : 0;
+
+    const badRate = parseInt(document.getElementById('slider-baddebt').value, 10);
+    const aje3 = 180000000 * (badRate / 100);
+
+    const totalMisstatement = aje1 + aje2 + aje3;
+    const response = document.getElementById('sel-mgmt-response').value;
+
+    let unadjusted = 0;
+    let acceptedAje1 = 0, acceptedAje2 = 0, acceptedAje3 = 0, acceptedCogs1 = 0;
+    let mgmtLabel = "";
+
+    if (response === 'REJECT') {
+      unadjusted = totalMisstatement;
+      mgmtLabel = "Status: Manajemen Menolak AJE";
+    } else if (response === 'PARTIAL') {
+      acceptedAje2 = aje2;
+      unadjusted = aje1 + aje3;
+      mgmtLabel = "Status: Menerima Sebagian (AJE-02)";
+    } else {
+      acceptedAje1 = aje1;
+      acceptedCogs1 = cogs1;
+      acceptedAje2 = aje2;
+      acceptedAje3 = aje3;
+      unadjusted = 0;
+      mgmtLabel = "Status: Seluruh AJE Dibukukan";
+    }
+
+    // Sidebar badges
+    const s1 = document.getElementById('sidebar-aje1');
+    s1.textContent = aje1 > 0 ? "KOREKSI" : "NIHIL";
+    s1.className = aje1 > 0 ? "kkp-tag" : "kkp-tag ok";
+
+    const s2 = document.getElementById('sidebar-aje2');
+    s2.textContent = aje2 > 0 ? "KOREKSI" : "NIHIL";
+    s2.className = aje2 > 0 ? "kkp-tag" : "kkp-tag ok";
+
+    document.getElementById('sidebar-aje3-val').textContent = formatRp(aje3);
+
+    // Spread 8 list
+    document.getElementById('list-aje1').textContent = formatRp(aje1);
+    document.getElementById('list-aje2').textContent = formatRp(aje2);
+    document.getElementById('list-aje3').textContent = formatRp(aje3);
+
+    // Top KPIs
+    const ter = 250000000;
+    const ratioPct = Math.round((totalMisstatement / ter) * 100);
+    document.getElementById('kpi-total-misstatement').textContent = formatRp(totalMisstatement);
+    document.getElementById('kpi-mat-ratio').textContent = `${ratioPct}% dari Tolerable Misstatement`;
+    document.getElementById('kpi-unadjusted').textContent = formatRp(unadjusted);
+    document.getElementById('kpi-mgmt-status').textContent = mgmtLabel;
+
+    // Opinion Box & KPI Opinion
+    const txt = document.getElementById('opinion-text');
+    const box = document.getElementById('opinion-result-box');
+    const analysis = document.getElementById('opinion-analysis');
+    const kpiOp = document.getElementById('kpi-opinion');
+    const kpiUnadj = document.getElementById('kpi-unadjusted');
+
+    if (unadjusted > ter) {
+      if (response === 'REJECT' && unadjusted >= 600000000) {
+        txt.textContent = "Wajar Dengan Pengecualian / Tidak Wajar";
+        txt.style.color = "#b91c1c";
+        box.style.background = "#fee2e2";
+        kpiOp.textContent = "Qualified / Adverse";
+        kpiOp.style.color = "#b91c1c";
+        kpiUnadj.style.color = "#b91c1c";
+        analysis.textContent = `Total salah saji tidak dikoreksi (${formatRp(unadjusted)}) jauh melampaui batas materialitas (Rp 250.000.000). Manajemen menolak perbaikan, laporan keuangan misleading.`;
+      } else {
+        txt.textContent = "Wajar Dengan Pengecualian (Qualified Opinion)";
+        txt.style.color = "#b45309";
+        box.style.background = "#fef3c7";
+        kpiOp.textContent = "Qualified Opinion";
+        kpiOp.style.color = "#b45309";
+        kpiUnadj.style.color = "#b45309";
+        analysis.textContent = `Sisa salah saji tidak dikoreksi sebesar ${formatRp(unadjusted)} masih melebihi batas materialitas tolerable (Rp 250.000.000). Diperlukan modifikasi opini "kecuali untuk".`;
+      }
+    } else {
+      txt.textContent = "Wajar Tanpa Pengecualian (Unqualified Opinion)";
+      txt.style.color = "#15803d";
+      box.style.background = "#dcfce7";
+      kpiOp.textContent = "Unqualified (WTP)";
+      kpiOp.style.color = "#15803d";
+      kpiUnadj.style.color = "#15803d";
+      analysis.textContent = `Salah saji yang tidak dikoreksi (${formatRp(unadjusted)}) berada di bawah batas materialitas (Rp 250.000.000). Laporan keuangan disajikan secara wajar dalam semua hal yang material.`;
+    }
+
+    // Bottom Financial Impact Table
+    const preSales = 8500000000;
+    const preAr = 2200000000;
+    const preCkpn = 85000000;
+    const preEbt = 1450000000;
+
+    const ebtAdjTotal = (aje1 - cogs1) + aje3;
+    const ebtAccTotal = (acceptedAje1 - acceptedCogs1) + acceptedAje3;
+
+    document.getElementById('tbl-sales-aje').textContent = `(${formatRp(aje1)})`;
+    document.getElementById('tbl-sales-aud').textContent = formatRp(preSales - aje1);
+    document.getElementById('tbl-sales-rep').textContent = formatRp(preSales - acceptedAje1);
+
+    document.getElementById('tbl-ar-aje').textContent = `(${formatRp(aje1 + aje2)})`;
+    document.getElementById('tbl-ar-aud').textContent = formatRp(preAr - (aje1 + aje2));
+    document.getElementById('tbl-ar-rep').textContent = formatRp(preAr - (acceptedAje1 + acceptedAje2));
+
+    document.getElementById('tbl-ckpn-aje').textContent = `(${formatRp(aje3)})`;
+    document.getElementById('tbl-ckpn-aud').textContent = `(${formatRp(preCkpn + aje3)})`;
+    document.getElementById('tbl-ckpn-rep').textContent = `(${formatRp(preCkpn + acceptedAje3)})`;
+
+    document.getElementById('tbl-ebt-aje').textContent = `(${formatRp(ebtAdjTotal)})`;
+    document.getElementById('tbl-ebt-aud').textContent = formatRp(preEbt - ebtAdjTotal);
+    document.getElementById('tbl-ebt-rep').textContent = formatRp(preEbt - ebtAccTotal);
+  }
+
+  function openMemoModal() {
+    const totalMis = document.getElementById('kpi-total-misstatement').textContent;
+    const unadj = document.getElementById('kpi-unadjusted').textContent;
+    const op = document.getElementById('opinion-text').textContent;
+    const mgmt = document.getElementById('kpi-mgmt-status').textContent;
+
+    const memo = `MEMORANDUM PENYELESAIAN AUDIT — SIKLUS PENJUALAN & PIUTANG USAHA
+Klien         : PT Surya Mandiri Logistik & Niaga (PT SMLN)
+Periode Audit : Tahun Buku Berakhir 31 Desember 2023
+Kerangka Acuan: Arens, Elder, Beasley & Hogan (18th Ed.) — Chapter 16
+
+1. IKHTISAR TEMUAN SUBSTANTIF (TESTS OF DETAILS OF BALANCES)
+   - AJE-01 (Sales Cutoff / FOB Destination): ${document.getElementById('list-aje1').textContent}
+   - AJE-02 (Konfirmasi Piutang / Lapping Kas): ${document.getElementById('list-aje2').textContent}
+   - AJE-03 (Realizable Value / Penyisihan CKPN): ${document.getElementById('list-aje3').textContent}
+   ---------------------------------------------------------------------
+   Total Akumulasi Salah Saji Teridentifikasi : ${totalMis}
+   Batas Tolerable Misstatement (TER)       : Rp 250.000.000
+
+2. RESPONS MANAJEMEN & EVALUASI MATERIALITAS
+   - ${mgmt}
+   - Sisa Salah Saji Belum Dikoreksi        : ${unadj}
+
+3. KESIMPULAN & REKOMENDASI OPINI AUDIT
+   - Rekomendasi Opini: ${op}
+   - Analisis: ${document.getElementById('opinion-analysis').textContent}`;
+
+    document.getElementById('memo-content').textContent = memo;
+    document.getElementById('memo-modal').style.display = 'flex';
+  }
+
+  function closeMemoModal() {
+    document.getElementById('memo-modal').style.display = 'none';
+  }
+
+  function copyMemo() {
+    const text = document.getElementById('memo-content').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      alert("Memo Audit Final berhasil disalin ke clipboard!");
+    });
+  }
+
+  function resetAllLabs() {
+    document.getElementById('arens-aar').value = 'LOW';
+    document.getElementById('arens-ir').value = 'HIGH';
+    document.getElementById('arens-cr').value = 'HIGH';
+    updateArensRiskLab();
+
+    document.getElementById('arens-aging-slider').value = 75;
+    updateArensAgingLab();
+
+    document.getElementById('arens-conf-pop').value = 'LARGE_FEW';
+    document.getElementById('arens-conf-rmm').value = 'HIGH';
+    document.getElementById('arens-conf-attn').value = 'LOW';
+    updateArensConfirmLab();
+
+    document.getElementById('arens-diff-type').value = 'PAY_TRANSIT';
+    updateArensDiffLab();
+
+    document.getElementById('sel-shipping-date').value = '2024-01-03';
+    document.getElementById('sel-shipping-term').value = 'FOB_DEST';
+    updateCutoffLab();
+
+    document.getElementById('sel-confirm-diff').value = 'DIFF_FOUND';
+    updateLappingLab();
+
+    document.getElementById('slider-baddebt').value = 75;
+    updateBadDebtLab();
+
+    document.getElementById('sel-mgmt-response').value = 'REJECT';
+    syncMasterDashboard();
+
+    goToChapter(1);
+  }
+
+  // Keyboard Navigation
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') changeChapter(1);
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeChapter(-1);
+  });
+
+  // Initialize
+  document.getElementById('btn-prev').disabled = true;
+  syncMasterDashboard();
+</script>
+</body>
+</html>
